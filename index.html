@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0a16">
+<title>My Apps</title>
+<style>
+  :root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:var(--sans);color:#f4f1ea;
+    background:radial-gradient(120% 80% at 15% -10%,#2a1b4d 0%,transparent 55%),radial-gradient(120% 80% at 100% 0%,#123536 0%,transparent 50%),linear-gradient(180deg,#0e0a1a,#0b0813);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 18px calc(40px + env(safe-area-inset-bottom));text-align:center}
+  .hero{max-width:640px;margin-bottom:26px}
+  h1{font-family:var(--serif);font-size:34px;margin:0 0 8px;background:linear-gradient(92deg,#f4c46b,#fff2cf 45%,#8ce06a 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:#a99fb8;font-size:15px;margin:0}
+  .cards{display:grid;gap:16px;width:100%;max-width:640px}
+  @media(min-width:560px){.cards{grid-template-columns:1fr 1fr}}
+  a.card{display:block;text-decoration:none;color:inherit;border-radius:22px;padding:26px 22px;background:rgba(38,28,58,.6);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);box-shadow:0 16px 40px -18px #000;transition:transform .16s,border-color .2s;position:relative;overflow:hidden}
+  a.card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.2)}
+  a.card::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--g),transparent 68%);opacity:.18}
+  a.card .ico{font-size:44px;line-height:1;display:block;margin-bottom:14px}
+  a.card h2{font-family:var(--serif);font-size:23px;margin:0 0 6px}
+  a.card p{color:#a99fb8;font-size:13.5px;margin:0 0 14px;line-height:1.5}
+  a.card .go{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:9px 15px;border-radius:999px;background:linear-gradient(180deg,var(--g2),var(--g1));color:#1a1206}
+  .cocktail{--g:#e6b455;--g1:#e6b455;--g2:#f2cf86} .fuel{--g:#8ce06a;--g1:#8ce06a;--g2:#c4f59a}
+  footer{margin-top:26px;color:#6f6488;font-size:12px;line-height:1.6;max-width:520px}
+</style>
+</head>
+<body>
+  <div class="hero"><h1>My Apps</h1><p>Two little offline apps. Tap one to open it — then use your browser's <b>Add to Home Screen</b> to install it like a real app.</p></div>
+  <div class="cards">
+    <a class="card cocktail" href="./cocktails/"><span class="ico">🍸</span><h2>Last Call</h2><p>Tell it the bottles you have and it finds the cocktails you can pour — plus the ones you're an ingredient away from.</p><span class="go">Open →</span></a>
+    <a class="card fuel" href="./nutrition/"><span class="ico">🥗</span><h2>PantryFuel</h2><p>Cook from what's in your kitchen, sorted by protein &amp; calories. Day planner, body-comp tools and GLP-1 support.</p><span class="go">Open →</span></a>
+  </div>
+  <footer>Both apps run entirely on your device and work offline. Nutrition figures are estimates for general guidance, not medical advice.</footer>
+</body>
+</html>

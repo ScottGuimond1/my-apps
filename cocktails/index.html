@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0813">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Last Call">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Last Call — What can I make?</title>
+<style>
+  :root{
+    --bg0:#0b0813; --bg1:#150f24;
+    --cream:#f7f2e8; --ink:#f7f2e8; --muted:#a99cc0; --faint:#6f6488;
+    --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.14);
+    --glass:rgba(40,29,62,.66); --glass2:rgba(52,38,80,.55);
+    --gold:#f4c46b; --gold2:#ffe0a0; --gold-deep:#e0a13c;
+    --rose:#ff6f8d; --mint:#5fe0a6; --sky:#7cc4ff;
+    --accent:#f4c46b; --accent2:#e0a13c;
+    --radius:20px; --tap:46px;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--sans); color:var(--ink); line-height:1.5; min-height:100vh;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    padding-bottom:calc(96px + var(--safe-b));
+    background:
+      radial-gradient(130% 90% at 12% -8%, #33205e 0%, transparent 52%),
+      radial-gradient(120% 80% at 108% 4%, #4a1c3c 0%, transparent 48%),
+      radial-gradient(90% 60% at 50% 120%, #1a2b4d 0%, transparent 60%),
+      linear-gradient(180deg,#0e0a1a 0%, var(--bg0) 60%);
+    background-attachment:fixed;
+  }
+  h1,h2,h3,h4{margin:0;font-weight:600}
+  button{font-family:inherit;cursor:pointer;color:inherit}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  .serif{font-family:var(--serif)}
+
+  /* ---------- Header ---------- */
+  header{position:sticky;top:0;z-index:20;padding-top:calc(12px + var(--safe-t));
+    background:linear-gradient(#0b0813f2,#0b0813b0 70%,#0b081300);backdrop-filter:blur(14px);}
+  .brand{display:flex;align-items:center;gap:13px;padding:2px 0 10px}
+  .brandmark{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:24px;
+    background:linear-gradient(145deg,#2a1c46,#191029);border:1px solid var(--line2);
+    box-shadow:0 6px 18px -6px #000, inset 0 1px 0 rgba(255,255,255,.08)}
+  .brand h1{font-family:var(--serif);font-size:25px;letter-spacing:.3px;line-height:1;
+    background:linear-gradient(92deg,#f4c46b,#fff2cf 40%,#f4c46b 80%);background-size:220% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 7s linear infinite}
+  @keyframes shimmer{to{background-position:220% center}}
+  .brand .tag{color:var(--muted);font-size:12.5px;margin-top:3px;letter-spacing:.2px}
+  .stats{display:flex;gap:8px;padding-bottom:11px}
+  .stat{flex:1;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:9px 12px;backdrop-filter:blur(8px)}
+  .stat b{display:block;font-family:var(--serif);font-size:20px;color:var(--gold2);line-height:1.1}
+  .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+  .searchbar{position:relative;padding-bottom:14px}
+  .searchbar .ic{position:absolute;left:14px;top:12px;font-size:16px;opacity:.6}
+  .searchbar input{width:100%;background:var(--glass);border:1px solid var(--line2);color:var(--ink);
+    padding:12px 14px 12px 40px;border-radius:14px;font-size:15px;min-height:var(--tap);backdrop-filter:blur(8px)}
+  .searchbar input::placeholder{color:var(--faint)}
+  .searchbar input:focus{outline:none;border-color:var(--gold-deep);box-shadow:0 0 0 3px rgba(244,196,107,.14)}
+
+  /* ---------- Bottom nav ---------- */
+  nav.tabs{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-b));z-index:40;display:flex;
+    gap:2px;max-width:520px;margin:0 auto;padding:6px;border-radius:22px;
+    background:linear-gradient(180deg,rgba(38,27,60,.9),rgba(18,12,30,.94));
+    border:1px solid var(--line2);backdrop-filter:blur(18px);box-shadow:0 16px 40px -12px #000c}
+  nav.tabs button{flex:1;background:none;border:none;color:var(--muted);padding:8px 2px 6px;border-radius:16px;
+    display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;transition:.22s}
+  nav.tabs button .ic{font-size:19px;line-height:1;transition:.22s}
+  nav.tabs button.active{color:#241a08;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+  nav.tabs button.active .ic{transform:translateY(-1px) scale(1.06)}
+
+  section.view{display:none;padding-top:16px}
+  section.view.active{display:block}
+  .view.active>*{animation:fadeUp .4s cubic-bezier(.2,.7,.2,1) both}
+  .view.active>*:nth-child(2){animation-delay:.04s}
+  .view.active>*:nth-child(3){animation-delay:.08s}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- Section titles ---------- */
+  .section-title{display:flex;align-items:center;gap:10px;margin:22px 2px 4px}
+  .section-title h2{font-size:12px;color:var(--gold2);text-transform:uppercase;letter-spacing:1.6px;white-space:nowrap}
+  .section-title .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+  .section-title .count{color:var(--faint);font-size:12px}
+  .lead{font-family:var(--serif);font-size:19px;color:var(--cream);margin:2px 2px 0}
+  .lead .hl{color:var(--gold2)}
+
+  /* ---------- Chips ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--glass);border:1px solid var(--line);color:var(--ink);
+    padding:8px 13px;border-radius:999px;font-size:13px;display:inline-flex;align-items:center;gap:7px;
+    min-height:37px;transition:.15s;backdrop-filter:blur(6px)}
+  .chip:active{transform:scale(.94)}
+  .chip.on{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold);color:#241a08;font-weight:700}
+  .chip .x{opacity:.65;font-weight:800}
+  .chip.add{border-style:dashed;border-color:var(--line2);color:var(--gold2)}
+
+  /* ---------- Cards ---------- */
+  .grid{display:grid;grid-template-columns:1fr;gap:13px;margin-top:14px}
+  @media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+  .card{position:relative;overflow:hidden;border-radius:var(--radius);padding:15px 15px 15px 18px;
+    background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(115%);
+    box-shadow:0 12px 30px -16px #000, inset 0 1px 0 rgba(255,255,255,.05);transition:transform .16s, box-shadow .2s, border-color .2s}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+    background:linear-gradient(180deg,var(--accent),var(--accent2))}
+  .card::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;
+    background:radial-gradient(circle,var(--accent),transparent 68%);opacity:.14;pointer-events:none}
+  .card:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 20px 40px -18px #000}
+  .card:active{transform:scale(.995)}
+  .card-top{display:flex;align-items:flex-start;gap:12px}
+  .coin{width:44px;height:44px;border-radius:13px;flex:none;display:grid;place-items:center;font-size:22px;
+    border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 4px 12px -4px #000}
+  .card h3{font-family:var(--serif);font-size:19px;line-height:1.12;padding-right:26px}
+  .card .meta{color:var(--muted);font-size:11.5px;margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+  .card .ings{font-size:13px;color:#d7cfe6;margin-top:11px;line-height:1.45}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;margin-top:12px}
+  .badge.make{background:rgba(95,224,166,.14);color:var(--mint);border:1px solid rgba(95,224,166,.4)}
+  .badge.make .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(95,224,166,.6);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 7px rgba(95,224,166,0)}100%{box-shadow:0 0 0 0 rgba(95,224,166,0)}}
+  .badge.almost{background:rgba(244,196,107,.13);color:var(--gold2);border:1px solid rgba(244,196,107,.38)}
+  .missnote{color:#e79ab0;font-size:12px;margin-top:8px}
+  .missnote b{color:var(--rose);font-weight:600}
+  .fav{position:absolute;top:12px;right:12px;background:none;border:none;font-size:20px;color:var(--faint);padding:3px;transition:.15s;z-index:2}
+  .fav:active{transform:scale(1.3)} .fav.on{color:var(--gold)}
+
+  /* ---------- Buttons ---------- */
+  .row{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+  .btn{background:var(--glass2);border:1px solid var(--line2);color:var(--ink);padding:11px 15px;border-radius:14px;
+    font-size:14px;font-weight:600;min-height:var(--tap);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s;backdrop-filter:blur(8px)}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1e06;border-color:var(--gold);
+    box-shadow:0 8px 22px -8px rgba(244,196,107,.6)}
+  .btn.ghost{background:none}
+  .btn.sm{padding:8px 12px;min-height:38px;font-size:13px;border-radius:12px}
+  .btn.wide{flex:1}
+
+  /* ---------- Toggle / bar editor ---------- */
+  .toggle{display:flex;align-items:center;gap:12px;background:var(--glass);border:1px solid var(--line);
+    padding:13px 15px;border-radius:15px;margin-top:6px}
+  .toggle input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+  .toggle .lbl{font-size:14px;font-weight:600} .toggle .sub{font-size:12px;color:var(--muted)}
+  .addrow{display:flex;gap:9px;margin-top:14px}
+  .addrow input{flex:1;background:var(--glass);border:1px solid var(--line2);color:var(--ink);padding:12px 14px;border-radius:13px;font-size:14px;min-height:var(--tap)}
+  .addrow input:focus{outline:none;border-color:var(--gold-deep)}
+  details.group{border:1px solid var(--line);border-radius:15px;margin-top:11px;overflow:hidden;background:var(--glass)}
+  details.group>summary{list-style:none;padding:13px 15px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+  details.group>summary::-webkit-details-marker{display:none}
+  details.group>summary::after{content:"⌄";color:var(--muted);font-size:16px;transition:.2s}
+  details.group[open]>summary::after{transform:rotate(180deg)}
+  details.group .body{padding:2px 13px 14px}
+  .mybar-count{color:var(--gold2);font-weight:700;font-family:var(--serif)}
+
+  /* ---------- Empty / onboarding ---------- */
+  .empty{text-align:center;padding:30px 16px;background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);margin-top:14px}
+  .empty .big{font-size:44px;display:block;margin-bottom:10px;filter:drop-shadow(0 6px 14px rgba(244,196,107,.3))}
+  .empty h3{font-family:var(--serif);font-size:21px;margin-bottom:6px}
+  .empty p{color:var(--muted);font-size:14px;max-width:44ch;margin:0 auto 6px}
+  .onboard{margin-top:18px;text-align:left}
+  .onboard .lbl{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:var(--gold2);margin:0 2px 9px}
+
+  /* ---------- Modal ---------- */
+  .modal{position:fixed;inset:0;z-index:60;display:none}
+  .modal.open{display:block}
+  .modal .scrim{position:absolute;inset:0;background:#05040bcc;backdrop-filter:blur(5px);animation:fadeUp .2s}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-height:93vh;overflow:auto;
+    background:linear-gradient(180deg,var(--bg1),var(--bg0));border-top-left-radius:26px;border-top-right-radius:26px;
+    border-top:1px solid var(--line2);box-shadow:0 -24px 70px #000c;animation:slideUp .3s cubic-bezier(.2,.8,.2,1)}
+  @keyframes slideUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+  @media(min-width:640px){.sheet{max-width:580px;margin:0 auto;bottom:auto;top:50%;transform:translateY(-50%);
+    border-radius:26px;border:1px solid var(--line2);max-height:88vh}}
+  .sheet .hero{position:relative;padding:26px 20px 18px;overflow:hidden;border-top-left-radius:26px;border-top-right-radius:26px}
+  .sheet .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,var(--accent),transparent 70%);opacity:.28}
+  .sheet .hero .coin{width:56px;height:56px;font-size:28px;border-radius:16px;margin-bottom:12px;position:relative}
+  .sheet .hero h2{font-family:var(--serif);font-size:29px;line-height:1.05;position:relative}
+  .sheet .hero .sub{color:var(--cream);opacity:.8;font-size:13px;margin-top:6px;position:relative;text-transform:uppercase;letter-spacing:.6px}
+  .grabber{width:42px;height:5px;background:rgba(255,255,255,.25);border-radius:99px;margin:9px auto 0}
+  .closebtn{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.35);border:1px solid var(--line2);color:#fff;border-radius:99px;width:34px;height:34px;font-size:17px;z-index:3;backdrop-filter:blur(6px)}
+  .sheet .pad{padding:6px 20px calc(30px + var(--safe-b))}
+  .sheet .status{margin-top:14px}
+  .kv{margin-top:20px}
+  .kv h4{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--gold2);margin:0 0 10px}
+  .ing-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .ing-line.have .nm .dot{color:var(--mint)} .ing-line.need{color:var(--muted)} .ing-line.need .nm .dot{color:var(--rose)}
+  .ing-line .amt{color:var(--faint);font-size:13px;white-space:nowrap} .ing-line .dot{margin-right:9px;font-size:11px}
+  .method{font-size:15.5px;color:#eae3f4;margin-top:6px;line-height:1.6}
+  .method.g{color:var(--muted);margin-top:8px}
+  .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+  .tags span{font-size:11px;color:var(--muted);background:var(--glass);border:1px solid var(--line);padding:4px 10px;border-radius:99px}
+
+  .status{font-size:13.5px;color:var(--muted)}
+  .progress{height:7px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:12px;display:none}
+  .progress.on{display:block}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-deep),var(--gold2));transition:width .25s}
+  .note{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.65}
+  .kbd{background:var(--glass);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;font-size:12px}
+  .hidden{display:none!important}
+  .toast{position:fixed;left:50%;bottom:calc(104px + var(--safe-b));transform:translateX(-50%) translateY(8px);
+    background:#120c1fe6;border:1px solid var(--line2);color:var(--ink);padding:11px 18px;border-radius:99px;font-size:13px;font-weight:600;z-index:70;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 12px 30px -10px #000}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="brandmark">🍸</div>
+      <div>
+        <h1 class="serif">Last Call</h1>
+        <div class="tag">Tell me your bottles — I'll tell you what to pour.</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statMake">0</b><span>Ready now</span></div>
+      <div class="stat"><b id="statAlmost">0</b><span>Almost</span></div>
+      <div class="stat"><b id="statTotal">0</b><span>Recipes</span></div>
+    </div>
+    <div class="searchbar">
+      <span class="ic">🔍</span>
+      <input id="search" type="search" placeholder="Search cocktails or ingredients…" autocomplete="off">
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- MAKE -->
+  <section class="view active" id="view-make">
+    <div class="section-title"><h2>Your bar</h2><span class="rule"></span><span class="count"><span class="mybar-count" id="barCount">0</span> ingredients</span></div>
+    <div class="chips" id="barChips"></div>
+    <div class="row">
+      <button class="btn primary sm" id="editBarBtn">＋ Add ingredients</button>
+      <button class="btn sm" id="surpriseBtn">🎲 Surprise me</button>
+      <button class="btn ghost sm" id="clearBarBtn">Clear</button>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <!-- BROWSE -->
+  <section class="view" id="view-browse">
+    <div class="section-title"><h2>Filters</h2><span class="rule"></span><span class="count" id="browseCount"></span></div>
+    <div class="chips" id="filterChips"></div>
+    <div id="browseList" class="grid"></div>
+  </section>
+
+  <!-- BAR EDITOR -->
+  <section class="view" id="view-bar">
+    <div class="section-title"><h2>My bar</h2><span class="rule"></span><span class="count"><span class="mybar-count" id="barCount2">0</span> selected</span></div>
+    <p class="lead">Tap what you have. I'll do the math.</p>
+    <div class="toggle">
+      <input type="checkbox" id="assumeBasics" checked>
+      <div><div class="lbl">Assume bar basics</div><div class="sub">Ice, water, sugar, simple syrup, soda &amp; club soda always on hand</div></div>
+    </div>
+    <div class="addrow">
+      <input id="ingSearch" type="search" placeholder="Find or add any ingredient…" autocomplete="off">
+      <button class="btn sm" id="addIngBtn">Add</button>
+    </div>
+    <div id="ingGroups"></div>
+  </section>
+
+  <!-- FAVORITES -->
+  <section class="view" id="view-favs">
+    <div class="section-title"><h2>Favorites</h2><span class="rule"></span><span class="count" id="favCount"></span></div>
+    <div id="favList" class="grid"></div>
+  </section>
+
+  <!-- MORE -->
+  <section class="view" id="view-more">
+    <div class="section-title"><h2>Library</h2><span class="rule"></span><span class="count" id="libCount"></span></div>
+    <p class="status" id="libStatus"></p>
+    <button class="btn primary wide" id="expandBtn" style="margin-top:12px">⬇︎ Expand library (needs internet once)</button>
+    <div class="progress" id="prog"><i></i></div>
+    <p class="note">Downloads the full free CocktailDB (~600 drinks) and saves it on this device, so it keeps working offline afterward. Skip it and the app still runs fully offline with the built-in recipes.</p>
+    <button class="btn ghost sm" id="resetLibBtn" style="margin-top:10px">Remove downloaded recipes</button>
+
+    <div class="section-title"><h2>Install as an app</h2><span class="rule"></span></div>
+    <p class="note" id="installHelp">
+      <b>iPhone / iPad (Safari):</b> Share button → <b>Add to Home Screen</b>.<br>
+      <b>Android (Chrome):</b> menu <span class="kbd">⋮</span> → <b>Install app</b>.<br>
+      <b>Desktop (Chrome / Edge):</b> click the install icon in the address bar.<br>
+      Once added it opens full-screen and works with no connection.
+    </p>
+    <button class="btn primary hidden" id="installBtn">Install Last Call</button>
+
+    <div class="section-title"><h2>About</h2><span class="rule"></span></div>
+    <p class="note">Last Call finds cocktails you can actually make from what's on your shelf, plus the ones you're an ingredient or two away from. Everything runs on your device — no account, no tracking, works offline.</p>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-tab="make" class="active"><span class="ic">🥃</span>Make</button>
+  <button data-tab="browse"><span class="ic">📖</span>Browse</button>
+  <button data-tab="bar"><span class="ic">🧺</span>My Bar</button>
+  <button data-tab="favs"><span class="ic">★</span>Saved</button>
+  <button data-tab="more"><span class="ic">⚙︎</span>More</button>
+</nav>
+
+<div class="modal" id="modal"><div class="scrim" data-close></div>
+  <div class="sheet"><div class="grabber"></div><button class="closebtn" data-close>✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COCKTAIL_DB = {"version":1,"pantry":["black pepper","cinnamon","club soda","hot water","ice","mint","nutmeg","pepper","salt","simple syrup","soda water","sparkling water","sugar","water","white sugar"],"ingredientIndex":["absinthe","agave syrup","amaretto","amaro nonino","angostura bitters","aperol","benedictine","blue curacao","bourbon","brandy","brown sugar","cachaça","campari","champagne","cherry heering","coconut cream","coffee","coffee liqueur","cognac","cointreau","cola","cranberry juice","cream","creme de cacao","creme de cassis","creme de menthe","creme de mure","creme de violette","cucumber","dark rum","dry vermouth","egg white","elderflower liqueur","espresso","falernum","galliano","gin","ginger","ginger ale","ginger beer","grapefruit juice","green chartreuse","grenadine","honey syrup","hot sauce","ice","iced tea","irish cream","irish whiskey","islay scotch","lemon juice","lemonade","lillet blanc","lime","lime juice","maraschino liqueur","mezcal","mint","orange bitters","orange curacao","orange flower water","orange juice","orgeat","overproof rum","passion fruit syrup","peach puree","peach schnapps","peychaud's bitters","pineapple juice","pisco","prosecco","raspberry syrup","red wine","rye whiskey","scotch","simple syrup","soda water","sparkling mineral water","sugar","sweet vermouth","tequila","tomato juice","tonic water","triple sec","vodka","whiskey","white rum","worcestershire sauce"],"drinks":[{"id":"c001","name":"Margarita","base":"Tequila","category":"Sour","glass":"Margarita / Coupe","alcoholic":true,"ingredients":[{"name":"Tequila","amount":"2 oz","key":"tequila"},{"name":"Lime juice","amount":"1 oz","key":"lime juice"},{"name":"Triple sec","amount":"1 oz","key":"triple sec"}],"garnish":"Salt rim, lime wheel","method":"Shake with ice and strain into a chilled, salt-rimmed glass over fresh ice.","tags":["classic","iba","citrusy","refreshing"],"source":"builtin"},{"id":"c002","name":"Tommy's Margarita","base":"Tequila","category":"Sour","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Tequila","amount":"2 oz","key":"tequila"},{"name":"Lime juice","amount":"1 oz","key":"lime juice"},{"name":"Agave syrup","amount":"0.5 oz","key":"agave syrup"}],"garnish":"Lime wheel","method":"Shake with ice and strain over fresh ice.","tags":["modern","citrusy"],"source":"builtin"},{"id":"c003","name":"Paloma","base":"Tequila","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Tequila","amount":"2 oz","key":"tequila"},{"name":"Grapefruit juice","amount":"2 oz","key":"grapefruit juice"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"},{"name":"Soda water","amount":"2 oz","key":"soda water"},{"name":"Agave syrup","amount":"0.5 oz","key":"agave syrup"}],"garnish":"Grapefruit wedge, salt rim","method":"Build over ice, top with soda, stir gently.","tags":["refreshing","citrusy","summer"],"source":"builtin"},{"id":"c004","name":"Tequila Sunrise","base":"Tequila","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Tequila","amount":"2 oz","key":"tequila"},{"name":"Orange juice","amount":"4 oz","key":"orange juice"},{"name":"Grenadine","amount":"0.5 oz","key":"grenadine"}],"garnish":"Orange slice, cherry","method":"Build tequila and OJ over ice, slowly pour grenadine to sink.","tags":["classic","fruity"],"source":"builtin"},{"id":"c005","name":"Mexican Mule","base":"Tequila","category":"Highball","glass":"Copper mug","alcoholic":true,"ingredients":[{"name":"Tequila","amount":"2 oz","key":"tequila"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"},{"name":"Ginger beer","amount":"4 oz","key":"ginger beer"}],"garnish":"Lime wedge","method":"Build over ice, top with ginger beer.","tags":["refreshing","spicy"],"source":"builtin"},{"id":"c006","name":"Mezcal Negroni","base":"Mezcal","category":"Stirred","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Mezcal","amount":"1 oz","key":"mezcal"},{"name":"Campari","amount":"1 oz","key":"campari"},{"name":"Sweet vermouth","amount":"1 oz","key":"sweet vermouth"}],"garnish":"Orange peel","method":"Stir with ice, strain over a large cube.","tags":["bitter","smoky","modern"],"source":"builtin"},{"id":"c007","name":"Oaxaca Old Fashioned","base":"Mezcal","category":"Stirred","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Tequila","amount":"1.5 oz","key":"tequila"},{"name":"Mezcal","amount":"0.5 oz","key":"mezcal"},{"name":"Agave syrup","amount":"0.25 oz","key":"agave syrup"},{"name":"Angostura bitters","amount":"2 dashes","key":"angostura bitters"}],"garnish":"Orange peel","method":"Stir with ice, strain over a large cube; express orange peel.","tags":["smoky","boozy","modern"],"source":"builtin"},{"id":"c008","name":"Ranch Water","base":"Tequila","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Tequila","amount":"2 oz","key":"tequila"},{"name":"Lime juice","amount":"0.75 oz","key":"lime juice"},{"name":"Sparkling mineral water","amount":"4 oz","key":"sparkling mineral water"}],"garnish":"Lime wedge","method":"Build over ice and top with mineral water.","tags":["refreshing","summer","low-abv"],"source":"builtin"},{"id":"c009","name":"Matador","base":"Tequila","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Tequila","amount":"1.5 oz","key":"tequila"},{"name":"Pineapple juice","amount":"1 oz","key":"pineapple juice"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"}],"garnish":"Pineapple wedge","method":"Shake with ice and strain.","tags":["fruity","tropical"],"source":"builtin"},{"id":"c010","name":"El Diablo","base":"Tequila","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Tequila","amount":"1.5 oz","key":"tequila"},{"name":"Creme de cassis","amount":"0.5 oz","key":"creme de cassis"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"},{"name":"Ginger beer","amount":"3 oz","key":"ginger beer"}],"garnish":"Lime wheel","method":"Build over ice, top with ginger beer.","tags":["fruity","spicy"],"source":"builtin"},{"id":"c011","name":"Gin & Tonic","base":"Gin","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Gin","amount":"2 oz","key":"gin"},{"name":"Tonic water","amount":"4 oz","key":"tonic water"}],"garnish":"Lime wedge","method":"Build over ice, top with tonic.","tags":["classic","refreshing","easy"],"source":"builtin"},{"id":"c012","name":"Negroni","base":"Gin","category":"Stirred","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Gin","amount":"1 oz","key":"gin"},{"name":"Campari","amount":"1 oz","key":"campari"},{"name":"Sweet vermouth","amount":"1 oz","key":"sweet vermouth"}],"garnish":"Orange peel","method":"Stir with ice, strain over a large cube; express orange peel.","tags":["classic","iba","bitter","boozy"],"source":"builtin"},{"id":"c013","name":"Martini","base":"Gin","category":"Stirred","glass":"Martini","alcoholic":true,"ingredients":[{"name":"Gin","amount":"2.5 oz","key":"gin"},{"name":"Dry vermouth","amount":"0.5 oz","key":"dry vermouth"},{"name":"Orange bitters","amount":"1 dash","key":"orange bitters"}],"garnish":"Olive or lemon twist","method":"Stir with ice and strain into a chilled glass.","tags":["classic","iba","boozy"],"source":"builtin"},{"id":"c014","name":"Dry Martini","base":"Gin","category":"Stirred","glass":"Martini","alcoholic":true,"ingredients":[{"name":"Gin","amount":"2.25 oz","key":"gin"},{"name":"Dry vermouth","amount":"0.75 oz","key":"dry vermouth"}],"garnish":"Lemon twist or olive","method":"Stir with ice and strain into a chilled glass.","tags":["classic","boozy"],"source":"builtin"},{"id":"c015","name":"Tom Collins","base":"Gin","category":"Highball","glass":"Collins","alcoholic":true,"ingredients":[{"name":"Gin","amount":"2 oz","key":"gin"},{"name":"Lemon juice","amount":"1 oz","key":"lemon juice"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"},{"name":"Soda water","amount":"2 oz","key":"soda water"}],"garnish":"Lemon wheel, cherry","method":"Shake first three with ice, strain over ice, top with soda.","tags":["classic","iba","refreshing"],"source":"builtin"},{"id":"c016","name":"Aviation","base":"Gin","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Gin","amount":"2 oz","key":"gin"},{"name":"Maraschino liqueur","amount":"0.5 oz","key":"maraschino liqueur"},{"name":"Creme de violette","amount":"0.25 oz","key":"creme de violette"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"}],"garnish":"Cherry","method":"Shake with ice and strain into a chilled glass.","tags":["classic","iba","floral"],"source":"builtin"},{"id":"c017","name":"Bee's Knees","base":"Gin","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Gin","amount":"2 oz","key":"gin"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Honey syrup","amount":"0.75 oz","key":"honey syrup"}],"garnish":"Lemon twist","method":"Shake with ice and strain.","tags":["classic","citrusy"],"source":"builtin"},{"id":"c018","name":"Gimlet","base":"Gin","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Gin","amount":"2 oz","key":"gin"},{"name":"Lime juice","amount":"0.75 oz","key":"lime juice"},{"name":"Simple syrup","amount":"0.75 oz","key":"simple syrup"}],"garnish":"Lime wheel","method":"Shake with ice and strain into a chilled glass.","tags":["classic","citrusy"],"source":"builtin"},{"id":"c019","name":"Southside","base":"Gin","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Gin","amount":"2 oz","key":"gin"},{"name":"Lime juice","amount":"0.75 oz","key":"lime juice"},{"name":"Simple syrup","amount":"0.75 oz","key":"simple syrup"},{"name":"Mint","amount":"6 leaves","key":"mint"}],"garnish":"Mint sprig","method":"Shake with ice and double-strain.","tags":["refreshing","herbal"],"source":"builtin"},{"id":"c020","name":"French 75","base":"Gin","category":"Sparkling","glass":"Flute","alcoholic":true,"ingredients":[{"name":"Gin","amount":"1 oz","key":"gin"},{"name":"Lemon juice","amount":"0.5 oz","key":"lemon juice"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"},{"name":"Champagne","amount":"3 oz","key":"champagne"}],"garnish":"Lemon twist","method":"Shake first three, strain into flute, top with Champagne.","tags":["classic","iba","celebration"],"source":"builtin"},{"id":"c021","name":"Negroni Sbagliato","base":"Gin","category":"Sparkling","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Campari","amount":"1 oz","key":"campari"},{"name":"Sweet vermouth","amount":"1 oz","key":"sweet vermouth"},{"name":"Prosecco","amount":"1 oz","key":"prosecco"}],"garnish":"Orange slice","method":"Build over ice, top with prosecco.","tags":["bitter","low-abv","refreshing"],"source":"builtin"},{"id":"c022","name":"Last Word","base":"Gin","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Gin","amount":"0.75 oz","key":"gin"},{"name":"Green Chartreuse","amount":"0.75 oz","key":"green chartreuse"},{"name":"Maraschino liqueur","amount":"0.75 oz","key":"maraschino liqueur"},{"name":"Lime juice","amount":"0.75 oz","key":"lime juice"}],"garnish":"Cherry","method":"Shake with ice and strain.","tags":["classic","herbal","boozy"],"source":"builtin"},{"id":"c023","name":"Clover Club","base":"Gin","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Gin","amount":"1.5 oz","key":"gin"},{"name":"Lemon juice","amount":"0.5 oz","key":"lemon juice"},{"name":"Raspberry syrup","amount":"0.5 oz","key":"raspberry syrup"},{"name":"Egg white","amount":"1","key":"egg white"}],"garnish":"Raspberries","method":"Dry shake, then shake with ice and strain.","tags":["classic","fruity"],"source":"builtin"},{"id":"c024","name":"Ramos Gin Fizz","base":"Gin","category":"Fizz","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Gin","amount":"2 oz","key":"gin"},{"name":"Lemon juice","amount":"0.5 oz","key":"lemon juice"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"},{"name":"Cream","amount":"1 oz","key":"cream"},{"name":"Egg white","amount":"1","key":"egg white"},{"name":"Orange flower water","amount":"3 drops","key":"orange flower water"},{"name":"Soda water","amount":"1 oz","key":"soda water"}],"garnish":"","method":"Long dry shake, shake with ice, strain, top with soda.","tags":["classic","creamy"],"source":"builtin"},{"id":"c025","name":"Corpse Reviver No. 2","base":"Gin","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Gin","amount":"0.75 oz","key":"gin"},{"name":"Cointreau","amount":"0.75 oz","key":"cointreau"},{"name":"Lillet Blanc","amount":"0.75 oz","key":"lillet blanc"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Absinthe","amount":"1 rinse","key":"absinthe"}],"garnish":"Cherry","method":"Rinse glass with absinthe; shake rest and strain.","tags":["classic","citrusy","boozy"],"source":"builtin"},{"id":"c026","name":"White Lady","base":"Gin","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Gin","amount":"2 oz","key":"gin"},{"name":"Cointreau","amount":"0.75 oz","key":"cointreau"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"}],"garnish":"Lemon twist","method":"Shake with ice and strain.","tags":["classic","citrusy"],"source":"builtin"},{"id":"c027","name":"Gin Fizz","base":"Gin","category":"Fizz","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Gin","amount":"2 oz","key":"gin"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"},{"name":"Soda water","amount":"2 oz","key":"soda water"}],"garnish":"Lemon wheel","method":"Shake first three, strain over ice, top with soda.","tags":["classic","refreshing"],"source":"builtin"},{"id":"c028","name":"Bramble","base":"Gin","category":"Sour","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Gin","amount":"2 oz","key":"gin"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"},{"name":"Creme de mure","amount":"0.5 oz","key":"creme de mure"}],"garnish":"Blackberry, lemon","method":"Build over crushed ice, drizzle blackberry liqueur.","tags":["fruity","modern"],"source":"builtin"},{"id":"c029","name":"Singapore Sling","base":"Gin","category":"Tiki","glass":"Hurricane","alcoholic":true,"ingredients":[{"name":"Gin","amount":"1.5 oz","key":"gin"},{"name":"Cherry Heering","amount":"0.5 oz","key":"cherry heering"},{"name":"Cointreau","amount":"0.25 oz","key":"cointreau"},{"name":"Benedictine","amount":"0.25 oz","key":"benedictine"},{"name":"Pineapple juice","amount":"4 oz","key":"pineapple juice"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"},{"name":"Grenadine","amount":"0.25 oz","key":"grenadine"},{"name":"Angostura bitters","amount":"1 dash","key":"angostura bitters"}],"garnish":"Pineapple, cherry","method":"Shake and strain over ice.","tags":["tropical","fruity","complex"],"source":"builtin"},{"id":"c030","name":"Vesper","base":"Gin","category":"Stirred","glass":"Martini","alcoholic":true,"ingredients":[{"name":"Gin","amount":"3 oz","key":"gin"},{"name":"Vodka","amount":"1 oz","key":"vodka"},{"name":"Lillet Blanc","amount":"0.5 oz","key":"lillet blanc"}],"garnish":"Lemon twist","method":"Stir (or shake) with ice and strain.","tags":["boozy","classic"],"source":"builtin"},{"id":"c031","name":"Moscow Mule","base":"Vodka","category":"Highball","glass":"Copper mug","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"2 oz","key":"vodka"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"},{"name":"Ginger beer","amount":"4 oz","key":"ginger beer"}],"garnish":"Lime wedge","method":"Build over ice, top with ginger beer.","tags":["classic","refreshing","spicy"],"source":"builtin"},{"id":"c032","name":"Cosmopolitan","base":"Vodka","category":"Sour","glass":"Martini","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"1.5 oz","key":"vodka"},{"name":"Triple sec","amount":"0.5 oz","key":"triple sec"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"},{"name":"Cranberry juice","amount":"1 oz","key":"cranberry juice"}],"garnish":"Lime wheel","method":"Shake with ice and strain into a chilled glass.","tags":["classic","iba","fruity"],"source":"builtin"},{"id":"c033","name":"Espresso Martini","base":"Vodka","category":"Sour","glass":"Martini","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"2 oz","key":"vodka"},{"name":"Coffee liqueur","amount":"0.5 oz","key":"coffee liqueur"},{"name":"Espresso","amount":"1 oz","key":"espresso"},{"name":"Simple syrup","amount":"0.25 oz","key":"simple syrup"}],"garnish":"Coffee beans","method":"Shake hard with ice and double-strain.","tags":["modern","after-dinner","coffee"],"source":"builtin"},{"id":"c034","name":"Bloody Mary","base":"Vodka","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"2 oz","key":"vodka"},{"name":"Tomato juice","amount":"4 oz","key":"tomato juice"},{"name":"Lemon juice","amount":"0.5 oz","key":"lemon juice"},{"name":"Worcestershire sauce","amount":"2 dashes","key":"worcestershire sauce"},{"name":"Hot sauce","amount":"2 dashes","key":"hot sauce"}],"garnish":"Celery, olives","method":"Roll with ice and strain over fresh ice; season.","tags":["brunch","savory"],"source":"builtin"},{"id":"c035","name":"Vodka Martini","base":"Vodka","category":"Stirred","glass":"Martini","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"2.5 oz","key":"vodka"},{"name":"Dry vermouth","amount":"0.5 oz","key":"dry vermouth"}],"garnish":"Olive or lemon twist","method":"Stir (or shake) with ice and strain.","tags":["classic","boozy"],"source":"builtin"},{"id":"c036","name":"Sea Breeze","base":"Vodka","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"1.5 oz","key":"vodka"},{"name":"Cranberry juice","amount":"3 oz","key":"cranberry juice"},{"name":"Grapefruit juice","amount":"1.5 oz","key":"grapefruit juice"}],"garnish":"Lime wedge","method":"Build over ice.","tags":["fruity","refreshing"],"source":"builtin"},{"id":"c037","name":"Screwdriver","base":"Vodka","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"2 oz","key":"vodka"},{"name":"Orange juice","amount":"4 oz","key":"orange juice"}],"garnish":"Orange slice","method":"Build over ice.","tags":["easy","brunch"],"source":"builtin"},{"id":"c038","name":"Vodka Tonic","base":"Vodka","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"2 oz","key":"vodka"},{"name":"Tonic water","amount":"4 oz","key":"tonic water"}],"garnish":"Lime wedge","method":"Build over ice.","tags":["easy","refreshing"],"source":"builtin"},{"id":"c039","name":"Cape Codder","base":"Vodka","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"2 oz","key":"vodka"},{"name":"Cranberry juice","amount":"4 oz","key":"cranberry juice"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"}],"garnish":"Lime wedge","method":"Build over ice.","tags":["easy","fruity"],"source":"builtin"},{"id":"c040","name":"White Russian","base":"Vodka","category":"Duo","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"2 oz","key":"vodka"},{"name":"Coffee liqueur","amount":"1 oz","key":"coffee liqueur"},{"name":"Cream","amount":"1 oz","key":"cream"}],"garnish":"","method":"Build vodka and coffee liqueur over ice, float cream.","tags":["creamy","after-dinner"],"source":"builtin"},{"id":"c041","name":"Black Russian","base":"Vodka","category":"Duo","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"2 oz","key":"vodka"},{"name":"Coffee liqueur","amount":"1 oz","key":"coffee liqueur"}],"garnish":"","method":"Build over ice and stir.","tags":["boozy","after-dinner"],"source":"builtin"},{"id":"c042","name":"Lemon Drop","base":"Vodka","category":"Sour","glass":"Martini","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"2 oz","key":"vodka"},{"name":"Triple sec","amount":"0.5 oz","key":"triple sec"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"}],"garnish":"Sugar rim, lemon twist","method":"Shake with ice and strain into a sugar-rimmed glass.","tags":["sweet","citrusy"],"source":"builtin"},{"id":"c043","name":"Sex on the Beach","base":"Vodka","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"1.5 oz","key":"vodka"},{"name":"Peach schnapps","amount":"0.5 oz","key":"peach schnapps"},{"name":"Orange juice","amount":"2 oz","key":"orange juice"},{"name":"Cranberry juice","amount":"2 oz","key":"cranberry juice"}],"garnish":"Orange slice","method":"Build over ice.","tags":["fruity","sweet"],"source":"builtin"},{"id":"c044","name":"Kamikaze","base":"Vodka","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"1 oz","key":"vodka"},{"name":"Triple sec","amount":"1 oz","key":"triple sec"},{"name":"Lime juice","amount":"1 oz","key":"lime juice"}],"garnish":"Lime wheel","method":"Shake with ice and strain.","tags":["citrusy","boozy"],"source":"builtin"},{"id":"c045","name":"Vodka Cranberry","base":"Vodka","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"2 oz","key":"vodka"},{"name":"Cranberry juice","amount":"4 oz","key":"cranberry juice"}],"garnish":"Lime wedge","method":"Build over ice.","tags":["easy","fruity"],"source":"builtin"},{"id":"c046","name":"Salty Dog","base":"Vodka","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"2 oz","key":"vodka"},{"name":"Grapefruit juice","amount":"4 oz","key":"grapefruit juice"}],"garnish":"Salt rim","method":"Build over ice in a salt-rimmed glass.","tags":["refreshing","citrusy"],"source":"builtin"},{"id":"c047","name":"Mudslide","base":"Vodka","category":"Duo","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"1 oz","key":"vodka"},{"name":"Coffee liqueur","amount":"1 oz","key":"coffee liqueur"},{"name":"Irish cream","amount":"1 oz","key":"irish cream"},{"name":"Cream","amount":"1 oz","key":"cream"}],"garnish":"Chocolate drizzle","method":"Shake with ice and strain over ice.","tags":["creamy","dessert"],"source":"builtin"},{"id":"c048","name":"Daiquiri","base":"Rum","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"White rum","amount":"2 oz","key":"white rum"},{"name":"Lime juice","amount":"1 oz","key":"lime juice"},{"name":"Simple syrup","amount":"0.75 oz","key":"simple syrup"}],"garnish":"Lime wheel","method":"Shake with ice and strain into a chilled glass.","tags":["classic","iba","citrusy","refreshing"],"source":"builtin"},{"id":"c049","name":"Mojito","base":"Rum","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"White rum","amount":"2 oz","key":"white rum"},{"name":"Lime juice","amount":"1 oz","key":"lime juice"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"},{"name":"Mint","amount":"8 leaves","key":"mint"},{"name":"Soda water","amount":"2 oz","key":"soda water"}],"garnish":"Mint sprig","method":"Muddle mint gently, build over ice, top with soda.","tags":["classic","iba","refreshing","summer"],"source":"builtin"},{"id":"c050","name":"Piña Colada","base":"Rum","category":"Tiki","glass":"Hurricane","alcoholic":true,"ingredients":[{"name":"White rum","amount":"2 oz","key":"white rum"},{"name":"Coconut cream","amount":"2 oz","key":"coconut cream"},{"name":"Pineapple juice","amount":"3 oz","key":"pineapple juice"}],"garnish":"Pineapple, cherry","method":"Blend with ice or shake and strain over crushed ice.","tags":["tropical","creamy","sweet"],"source":"builtin"},{"id":"c051","name":"Dark 'n' Stormy","base":"Rum","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Dark rum","amount":"2 oz","key":"dark rum"},{"name":"Ginger beer","amount":"4 oz","key":"ginger beer"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"}],"garnish":"Lime wedge","method":"Build ginger beer over ice, float dark rum.","tags":["classic","spicy","refreshing"],"source":"builtin"},{"id":"c052","name":"Mai Tai","base":"Rum","category":"Tiki","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"White rum","amount":"1 oz","key":"white rum"},{"name":"Dark rum","amount":"1 oz","key":"dark rum"},{"name":"Orange curacao","amount":"0.5 oz","key":"orange curacao"},{"name":"Orgeat","amount":"0.5 oz","key":"orgeat"},{"name":"Lime juice","amount":"0.75 oz","key":"lime juice"}],"garnish":"Mint, lime","method":"Shake with crushed ice, float dark rum.","tags":["tiki","classic","tropical"],"source":"builtin"},{"id":"c053","name":"Rum Old Fashioned","base":"Rum","category":"Stirred","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Dark rum","amount":"2 oz","key":"dark rum"},{"name":"Simple syrup","amount":"0.25 oz","key":"simple syrup"},{"name":"Angostura bitters","amount":"2 dashes","key":"angostura bitters"}],"garnish":"Orange peel","method":"Stir with ice, strain over a large cube.","tags":["boozy","classic"],"source":"builtin"},{"id":"c054","name":"Hurricane","base":"Rum","category":"Tiki","glass":"Hurricane","alcoholic":true,"ingredients":[{"name":"White rum","amount":"2 oz","key":"white rum"},{"name":"Dark rum","amount":"2 oz","key":"dark rum"},{"name":"Passion fruit syrup","amount":"1 oz","key":"passion fruit syrup"},{"name":"Lime juice","amount":"1 oz","key":"lime juice"},{"name":"Orange juice","amount":"1 oz","key":"orange juice"},{"name":"Grenadine","amount":"0.5 oz","key":"grenadine"}],"garnish":"Orange, cherry","method":"Shake with ice and strain over fresh ice.","tags":["tiki","fruity","strong"],"source":"builtin"},{"id":"c055","name":"Rum Punch","base":"Rum","category":"Tiki","glass":"Hurricane","alcoholic":true,"ingredients":[{"name":"Dark rum","amount":"2 oz","key":"dark rum"},{"name":"Orange juice","amount":"2 oz","key":"orange juice"},{"name":"Pineapple juice","amount":"2 oz","key":"pineapple juice"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"},{"name":"Grenadine","amount":"0.5 oz","key":"grenadine"}],"garnish":"Orange, cherry","method":"Shake and strain over ice.","tags":["tropical","fruity","party"],"source":"builtin"},{"id":"c056","name":"Cuba Libre","base":"Rum","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"White rum","amount":"2 oz","key":"white rum"},{"name":"Cola","amount":"4 oz","key":"cola"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"}],"garnish":"Lime wedge","method":"Build over ice.","tags":["easy","classic"],"source":"builtin"},{"id":"c057","name":"Painkiller","base":"Rum","category":"Tiki","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Dark rum","amount":"2 oz","key":"dark rum"},{"name":"Pineapple juice","amount":"4 oz","key":"pineapple juice"},{"name":"Orange juice","amount":"1 oz","key":"orange juice"},{"name":"Coconut cream","amount":"1 oz","key":"coconut cream"}],"garnish":"Nutmeg, pineapple","method":"Shake and strain over crushed ice; grate nutmeg.","tags":["tiki","tropical","creamy"],"source":"builtin"},{"id":"c058","name":"Jungle Bird","base":"Rum","category":"Tiki","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Dark rum","amount":"1.5 oz","key":"dark rum"},{"name":"Campari","amount":"0.75 oz","key":"campari"},{"name":"Pineapple juice","amount":"1.5 oz","key":"pineapple juice"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"}],"garnish":"Pineapple","method":"Shake and strain over ice.","tags":["tiki","bitter","tropical"],"source":"builtin"},{"id":"c059","name":"Hemingway Daiquiri","base":"Rum","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"White rum","amount":"2 oz","key":"white rum"},{"name":"Lime juice","amount":"0.75 oz","key":"lime juice"},{"name":"Grapefruit juice","amount":"0.5 oz","key":"grapefruit juice"},{"name":"Maraschino liqueur","amount":"0.25 oz","key":"maraschino liqueur"}],"garnish":"Lime wheel","method":"Shake with ice and strain.","tags":["citrusy","classic"],"source":"builtin"},{"id":"c060","name":"Caipirinha","base":"Cachaça","category":"Sour","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Cachaça","amount":"2 oz","key":"cachaça"},{"name":"Lime","amount":"half, wedges","key":"lime"},{"name":"Sugar","amount":"2 tsp","key":"sugar"}],"garnish":"Lime","method":"Muddle lime and sugar, add cachaça and crushed ice, stir.","tags":["classic","iba","refreshing"],"source":"builtin"},{"id":"c061","name":"Zombie","base":"Rum","category":"Tiki","glass":"Tiki mug","alcoholic":true,"ingredients":[{"name":"White rum","amount":"1.5 oz","key":"white rum"},{"name":"Dark rum","amount":"1.5 oz","key":"dark rum"},{"name":"Overproof rum","amount":"0.5 oz","key":"overproof rum"},{"name":"Lime juice","amount":"0.75 oz","key":"lime juice"},{"name":"Falernum","amount":"0.5 oz","key":"falernum"},{"name":"Grenadine","amount":"0.25 oz","key":"grenadine"},{"name":"Angostura bitters","amount":"1 dash","key":"angostura bitters"}],"garnish":"Mint","method":"Shake and strain over crushed ice.","tags":["tiki","strong","complex"],"source":"builtin"},{"id":"c062","name":"Old Fashioned","base":"Whiskey","category":"Stirred","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Bourbon","amount":"2 oz","key":"bourbon"},{"name":"Simple syrup","amount":"0.25 oz","key":"simple syrup"},{"name":"Angostura bitters","amount":"2 dashes","key":"angostura bitters"}],"garnish":"Orange peel","method":"Stir with ice, strain over a large cube; express orange peel.","tags":["classic","iba","boozy"],"source":"builtin"},{"id":"c063","name":"Manhattan","base":"Whiskey","category":"Stirred","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Rye whiskey","amount":"2 oz","key":"rye whiskey"},{"name":"Sweet vermouth","amount":"1 oz","key":"sweet vermouth"},{"name":"Angostura bitters","amount":"2 dashes","key":"angostura bitters"}],"garnish":"Cherry","method":"Stir with ice and strain into a chilled glass.","tags":["classic","iba","boozy"],"source":"builtin"},{"id":"c064","name":"Whiskey Sour","base":"Whiskey","category":"Sour","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Bourbon","amount":"2 oz","key":"bourbon"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Simple syrup","amount":"0.75 oz","key":"simple syrup"},{"name":"Egg white","amount":"1","key":"egg white"}],"garnish":"Cherry, orange","method":"Dry shake, shake with ice, strain over ice.","tags":["classic","iba","citrusy"],"source":"builtin"},{"id":"c065","name":"Boulevardier","base":"Whiskey","category":"Stirred","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Bourbon","amount":"1.5 oz","key":"bourbon"},{"name":"Campari","amount":"1 oz","key":"campari"},{"name":"Sweet vermouth","amount":"1 oz","key":"sweet vermouth"}],"garnish":"Orange peel","method":"Stir with ice, strain over a large cube.","tags":["bitter","boozy","classic"],"source":"builtin"},{"id":"c066","name":"Mint Julep","base":"Whiskey","category":"Stirred","glass":"Julep cup","alcoholic":true,"ingredients":[{"name":"Bourbon","amount":"2.5 oz","key":"bourbon"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"},{"name":"Mint","amount":"8 leaves","key":"mint"}],"garnish":"Mint bouquet","method":"Muddle mint with syrup, add bourbon and crushed ice, stir.","tags":["classic","refreshing","summer"],"source":"builtin"},{"id":"c067","name":"Sazerac","base":"Whiskey","category":"Stirred","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Rye whiskey","amount":"2 oz","key":"rye whiskey"},{"name":"Simple syrup","amount":"0.25 oz","key":"simple syrup"},{"name":"Peychaud's bitters","amount":"3 dashes","key":"peychaud's bitters"},{"name":"Absinthe","amount":"1 rinse","key":"absinthe"}],"garnish":"Lemon peel","method":"Rinse chilled glass with absinthe; stir rest and strain.","tags":["classic","boozy"],"source":"builtin"},{"id":"c068","name":"Gold Rush","base":"Whiskey","category":"Sour","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Bourbon","amount":"2 oz","key":"bourbon"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Honey syrup","amount":"0.75 oz","key":"honey syrup"}],"garnish":"Lemon twist","method":"Shake with ice and strain over a large cube.","tags":["modern","citrusy"],"source":"builtin"},{"id":"c069","name":"New York Sour","base":"Whiskey","category":"Sour","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Rye whiskey","amount":"2 oz","key":"rye whiskey"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Simple syrup","amount":"0.75 oz","key":"simple syrup"},{"name":"Red wine","amount":"0.5 oz","key":"red wine"}],"garnish":"","method":"Shake, strain over ice, float red wine.","tags":["classic","fruity"],"source":"builtin"},{"id":"c070","name":"Whiskey Highball","base":"Whiskey","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Whiskey","amount":"2 oz","key":"whiskey"},{"name":"Soda water","amount":"4 oz","key":"soda water"}],"garnish":"Lemon twist","method":"Build over ice.","tags":["easy","refreshing"],"source":"builtin"},{"id":"c071","name":"Irish Coffee","base":"Whiskey","category":"Hot","glass":"Mug","alcoholic":true,"ingredients":[{"name":"Irish whiskey","amount":"1.5 oz","key":"irish whiskey"},{"name":"Coffee","amount":"4 oz","key":"coffee"},{"name":"Brown sugar","amount":"1 tsp","key":"brown sugar"},{"name":"Cream","amount":"1 oz","key":"cream"}],"garnish":"","method":"Combine hot coffee, whiskey, sugar; float lightly whipped cream.","tags":["hot","after-dinner","coffee"],"source":"builtin"},{"id":"c072","name":"Rob Roy","base":"Whiskey","category":"Stirred","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Scotch","amount":"2 oz","key":"scotch"},{"name":"Sweet vermouth","amount":"1 oz","key":"sweet vermouth"},{"name":"Angostura bitters","amount":"2 dashes","key":"angostura bitters"}],"garnish":"Cherry","method":"Stir with ice and strain.","tags":["classic","boozy"],"source":"builtin"},{"id":"c073","name":"Penicillin","base":"Whiskey","category":"Sour","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Scotch","amount":"2 oz","key":"scotch"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Honey syrup","amount":"0.75 oz","key":"honey syrup"},{"name":"Ginger","amount":"3 slices","key":"ginger"},{"name":"Islay Scotch","amount":"0.25 oz","key":"islay scotch"}],"garnish":"Candied ginger","method":"Shake with ginger, strain over ice, float smoky Scotch.","tags":["modern","smoky","spicy"],"source":"builtin"},{"id":"c074","name":"Paper Plane","base":"Whiskey","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Bourbon","amount":"0.75 oz","key":"bourbon"},{"name":"Aperol","amount":"0.75 oz","key":"aperol"},{"name":"Amaro Nonino","amount":"0.75 oz","key":"amaro nonino"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"}],"garnish":"","method":"Shake with ice and strain.","tags":["modern","bitter","citrusy"],"source":"builtin"},{"id":"c075","name":"Vieux Carré","base":"Whiskey","category":"Stirred","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Rye whiskey","amount":"1 oz","key":"rye whiskey"},{"name":"Cognac","amount":"1 oz","key":"cognac"},{"name":"Sweet vermouth","amount":"1 oz","key":"sweet vermouth"},{"name":"Benedictine","amount":"1 tsp","key":"benedictine"},{"name":"Angostura bitters","amount":"2 dashes","key":"angostura bitters"}],"garnish":"Lemon twist","method":"Stir with ice and strain over ice.","tags":["boozy","complex","classic"],"source":"builtin"},{"id":"c076","name":"Blood and Sand","base":"Whiskey","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Scotch","amount":"0.75 oz","key":"scotch"},{"name":"Sweet vermouth","amount":"0.75 oz","key":"sweet vermouth"},{"name":"Cherry Heering","amount":"0.75 oz","key":"cherry heering"},{"name":"Orange juice","amount":"0.75 oz","key":"orange juice"}],"garnish":"Orange peel","method":"Shake with ice and strain.","tags":["classic","fruity"],"source":"builtin"},{"id":"c077","name":"John Collins","base":"Whiskey","category":"Highball","glass":"Collins","alcoholic":true,"ingredients":[{"name":"Bourbon","amount":"2 oz","key":"bourbon"},{"name":"Lemon juice","amount":"1 oz","key":"lemon juice"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"},{"name":"Soda water","amount":"2 oz","key":"soda water"}],"garnish":"Cherry, lemon","method":"Shake first three, strain over ice, top with soda.","tags":["classic","refreshing"],"source":"builtin"},{"id":"c078","name":"Sidecar","base":"Brandy","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Cognac","amount":"2 oz","key":"cognac"},{"name":"Cointreau","amount":"0.75 oz","key":"cointreau"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"}],"garnish":"Sugar rim, orange peel","method":"Shake with ice and strain into a sugar-rimmed glass.","tags":["classic","iba","citrusy"],"source":"builtin"},{"id":"c079","name":"Brandy Alexander","base":"Brandy","category":"Duo","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Cognac","amount":"1 oz","key":"cognac"},{"name":"Creme de cacao","amount":"1 oz","key":"creme de cacao"},{"name":"Cream","amount":"1 oz","key":"cream"}],"garnish":"Nutmeg","method":"Shake with ice and strain; grate nutmeg.","tags":["creamy","dessert","classic"],"source":"builtin"},{"id":"c080","name":"Brandy Sour","base":"Brandy","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Cognac","amount":"2 oz","key":"cognac"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"}],"garnish":"Lemon twist","method":"Shake with ice and strain.","tags":["citrusy","classic"],"source":"builtin"},{"id":"c081","name":"Champs-Élysées","base":"Brandy","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Cognac","amount":"1.5 oz","key":"cognac"},{"name":"Green Chartreuse","amount":"0.5 oz","key":"green chartreuse"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Simple syrup","amount":"0.25 oz","key":"simple syrup"},{"name":"Angostura bitters","amount":"1 dash","key":"angostura bitters"}],"garnish":"Lemon twist","method":"Shake with ice and strain.","tags":["herbal","citrusy"],"source":"builtin"},{"id":"c082","name":"Metropolitan","base":"Brandy","category":"Stirred","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Brandy","amount":"2 oz","key":"brandy"},{"name":"Sweet vermouth","amount":"1 oz","key":"sweet vermouth"},{"name":"Simple syrup","amount":"0.25 oz","key":"simple syrup"},{"name":"Angostura bitters","amount":"2 dashes","key":"angostura bitters"}],"garnish":"Cherry","method":"Stir with ice and strain.","tags":["boozy","classic"],"source":"builtin"},{"id":"c083","name":"Aperol Spritz","base":"Aperitif","category":"Sparkling","glass":"Wine glass","alcoholic":true,"ingredients":[{"name":"Aperol","amount":"2 oz","key":"aperol"},{"name":"Prosecco","amount":"3 oz","key":"prosecco"},{"name":"Soda water","amount":"1 oz","key":"soda water"}],"garnish":"Orange slice","method":"Build over ice, stir gently.","tags":["classic","iba","low-abv","refreshing","summer"],"source":"builtin"},{"id":"c084","name":"Americano","base":"Aperitif","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Campari","amount":"1 oz","key":"campari"},{"name":"Sweet vermouth","amount":"1 oz","key":"sweet vermouth"},{"name":"Soda water","amount":"2 oz","key":"soda water"}],"garnish":"Orange slice","method":"Build over ice, top with soda.","tags":["classic","iba","low-abv","bitter"],"source":"builtin"},{"id":"c085","name":"Bellini","base":"Sparkling","category":"Sparkling","glass":"Flute","alcoholic":true,"ingredients":[{"name":"Peach puree","amount":"2 oz","key":"peach puree"},{"name":"Prosecco","amount":"4 oz","key":"prosecco"}],"garnish":"","method":"Add puree to flute, top gently with prosecco.","tags":["brunch","fruity","celebration"],"source":"builtin"},{"id":"c086","name":"Mimosa","base":"Sparkling","category":"Sparkling","glass":"Flute","alcoholic":true,"ingredients":[{"name":"Orange juice","amount":"2 oz","key":"orange juice"},{"name":"Champagne","amount":"4 oz","key":"champagne"}],"garnish":"","method":"Combine gently in a flute.","tags":["brunch","easy","celebration"],"source":"builtin"},{"id":"c087","name":"Kir Royale","base":"Sparkling","category":"Sparkling","glass":"Flute","alcoholic":true,"ingredients":[{"name":"Creme de cassis","amount":"0.5 oz","key":"creme de cassis"},{"name":"Champagne","amount":"5 oz","key":"champagne"}],"garnish":"Lemon twist","method":"Add cassis, top with Champagne.","tags":["celebration","fruity"],"source":"builtin"},{"id":"c088","name":"Champagne Cocktail","base":"Sparkling","category":"Sparkling","glass":"Flute","alcoholic":true,"ingredients":[{"name":"Champagne","amount":"5 oz","key":"champagne"},{"name":"Cognac","amount":"0.25 oz","key":"cognac"},{"name":"Sugar","amount":"1 cube","key":"sugar"},{"name":"Angostura bitters","amount":"2 dashes","key":"angostura bitters"}],"garnish":"Lemon twist","method":"Soak sugar cube with bitters, add cognac, top with Champagne.","tags":["classic","celebration"],"source":"builtin"},{"id":"c089","name":"Garibaldi","base":"Aperitif","category":"Highball","glass":"Highball","alcoholic":true,"ingredients":[{"name":"Campari","amount":"2 oz","key":"campari"},{"name":"Orange juice","amount":"4 oz","key":"orange juice"}],"garnish":"Orange slice","method":"Build over ice with fluffy fresh OJ.","tags":["low-abv","bitter","refreshing"],"source":"builtin"},{"id":"c090","name":"Hugo Spritz","base":"Aperitif","category":"Sparkling","glass":"Wine glass","alcoholic":true,"ingredients":[{"name":"Elderflower liqueur","amount":"1.5 oz","key":"elderflower liqueur"},{"name":"Prosecco","amount":"3 oz","key":"prosecco"},{"name":"Soda water","amount":"1 oz","key":"soda water"},{"name":"Mint","amount":"6 leaves","key":"mint"},{"name":"Lime juice","amount":"0.5 oz","key":"lime juice"}],"garnish":"Mint, lime","method":"Build over ice, stir gently.","tags":["low-abv","refreshing","floral"],"source":"builtin"},{"id":"c091","name":"Lillet Spritz","base":"Aperitif","category":"Sparkling","glass":"Wine glass","alcoholic":true,"ingredients":[{"name":"Lillet Blanc","amount":"2 oz","key":"lillet blanc"},{"name":"Prosecco","amount":"3 oz","key":"prosecco"},{"name":"Soda water","amount":"1 oz","key":"soda water"}],"garnish":"Orange twist","method":"Build over ice.","tags":["low-abv","refreshing"],"source":"builtin"},{"id":"c092","name":"Corpse Reviver (Blue)","base":"Gin","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Gin","amount":"0.75 oz","key":"gin"},{"name":"Blue curacao","amount":"0.75 oz","key":"blue curacao"},{"name":"Lillet Blanc","amount":"0.75 oz","key":"lillet blanc"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Absinthe","amount":"1 rinse","key":"absinthe"}],"garnish":"Cherry","method":"Rinse with absinthe; shake rest and strain.","tags":["citrusy","boozy"],"source":"builtin"},{"id":"c093","name":"Long Island Iced Tea","base":"Vodka","category":"Highball","glass":"Collins","alcoholic":true,"ingredients":[{"name":"Vodka","amount":"0.5 oz","key":"vodka"},{"name":"Gin","amount":"0.5 oz","key":"gin"},{"name":"White rum","amount":"0.5 oz","key":"white rum"},{"name":"Tequila","amount":"0.5 oz","key":"tequila"},{"name":"Triple sec","amount":"0.5 oz","key":"triple sec"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"},{"name":"Cola","amount":"1 oz","key":"cola"}],"garnish":"Lemon wedge","method":"Shake spirits with sour, strain over ice, top with cola.","tags":["strong","party"],"source":"builtin"},{"id":"c094","name":"Amaretto Sour","base":"Amaretto","category":"Sour","glass":"Rocks","alcoholic":true,"ingredients":[{"name":"Amaretto","amount":"1.5 oz","key":"amaretto"},{"name":"Bourbon","amount":"0.75 oz","key":"bourbon"},{"name":"Lemon juice","amount":"1 oz","key":"lemon juice"},{"name":"Simple syrup","amount":"0.25 oz","key":"simple syrup"},{"name":"Egg white","amount":"1","key":"egg white"}],"garnish":"Cherry, lemon","method":"Dry shake, shake with ice, strain over ice.","tags":["sweet","citrusy"],"source":"builtin"},{"id":"c095","name":"Grasshopper","base":"Liqueur","category":"Duo","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Creme de menthe","amount":"1 oz","key":"creme de menthe"},{"name":"Creme de cacao","amount":"1 oz","key":"creme de cacao"},{"name":"Cream","amount":"1 oz","key":"cream"}],"garnish":"Mint","method":"Shake with ice and strain.","tags":["dessert","creamy","mint"],"source":"builtin"},{"id":"c096","name":"Golden Cadillac","base":"Liqueur","category":"Duo","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Galliano","amount":"1 oz","key":"galliano"},{"name":"Creme de cacao","amount":"1 oz","key":"creme de cacao"},{"name":"Cream","amount":"1 oz","key":"cream"}],"garnish":"","method":"Shake with ice and strain.","tags":["dessert","creamy"],"source":"builtin"},{"id":"c097","name":"Pisco Sour","base":"Pisco","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Pisco","amount":"2 oz","key":"pisco"},{"name":"Lime juice","amount":"1 oz","key":"lime juice"},{"name":"Simple syrup","amount":"0.75 oz","key":"simple syrup"},{"name":"Egg white","amount":"1","key":"egg white"},{"name":"Angostura bitters","amount":"3 drops","key":"angostura bitters"}],"garnish":"Bitters art","method":"Dry shake, shake with ice, strain; dot bitters on top.","tags":["classic","citrusy"],"source":"builtin"},{"id":"c098","name":"Aperol Sour","base":"Aperitif","category":"Sour","glass":"Coupe","alcoholic":true,"ingredients":[{"name":"Aperol","amount":"2 oz","key":"aperol"},{"name":"Lemon juice","amount":"0.75 oz","key":"lemon juice"},{"name":"Simple syrup","amount":"0.25 oz","key":"simple syrup"},{"name":"Egg white","amount":"1","key":"egg white"}],"garnish":"Orange peel","method":"Dry shake, shake with ice, strain.","tags":["low-abv","bitter","citrusy"],"source":"builtin"},{"id":"c099","name":"Virgin Mojito","base":"None","category":"Highball","glass":"Highball","alcoholic":false,"ingredients":[{"name":"Lime juice","amount":"1 oz","key":"lime juice"},{"name":"Simple syrup","amount":"0.75 oz","key":"simple syrup"},{"name":"Mint","amount":"8 leaves","key":"mint"},{"name":"Soda water","amount":"4 oz","key":"soda water"}],"garnish":"Mint sprig","method":"Muddle mint, build over ice, top with soda.","tags":["refreshing","mocktail","summer"],"source":"builtin"},{"id":"c100","name":"Shirley Temple","base":"None","category":"Highball","glass":"Highball","alcoholic":false,"ingredients":[{"name":"Ginger ale","amount":"6 oz","key":"ginger ale"},{"name":"Grenadine","amount":"0.5 oz","key":"grenadine"}],"garnish":"Cherry","method":"Build over ice.","tags":["mocktail","sweet","kids"],"source":"builtin"},{"id":"c101","name":"Virgin Piña Colada","base":"None","category":"Tiki","glass":"Hurricane","alcoholic":false,"ingredients":[{"name":"Coconut cream","amount":"2 oz","key":"coconut cream"},{"name":"Pineapple juice","amount":"4 oz","key":"pineapple juice"},{"name":"Ice","amount":"1 cup","key":"ice"}],"garnish":"Pineapple","method":"Blend until smooth.","tags":["mocktail","tropical","creamy"],"source":"builtin"},{"id":"c102","name":"Berry Nojito","base":"None","category":"Highball","glass":"Highball","alcoholic":false,"ingredients":[{"name":"Lime juice","amount":"0.75 oz","key":"lime juice"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"},{"name":"Mint","amount":"8 leaves","key":"mint"},{"name":"Raspberry syrup","amount":"0.5 oz","key":"raspberry syrup"},{"name":"Soda water","amount":"4 oz","key":"soda water"}],"garnish":"Berries, mint","method":"Muddle mint, build over ice, top with soda.","tags":["mocktail","fruity"],"source":"builtin"},{"id":"c103","name":"Cucumber Cooler","base":"None","category":"Highball","glass":"Highball","alcoholic":false,"ingredients":[{"name":"Cucumber","amount":"4 slices","key":"cucumber"},{"name":"Lime juice","amount":"0.75 oz","key":"lime juice"},{"name":"Simple syrup","amount":"0.5 oz","key":"simple syrup"},{"name":"Soda water","amount":"4 oz","key":"soda water"}],"garnish":"Cucumber","method":"Muddle cucumber, build over ice, top with soda.","tags":["mocktail","refreshing"],"source":"builtin"},{"id":"c104","name":"Virgin Mary","base":"None","category":"Highball","glass":"Highball","alcoholic":false,"ingredients":[{"name":"Tomato juice","amount":"4 oz","key":"tomato juice"},{"name":"Lemon juice","amount":"0.5 oz","key":"lemon juice"},{"name":"Worcestershire sauce","amount":"2 dashes","key":"worcestershire sauce"},{"name":"Hot sauce","amount":"2 dashes","key":"hot sauce"}],"garnish":"Celery","method":"Roll with ice and strain; season.","tags":["mocktail","savory","brunch"],"source":"builtin"},{"id":"c105","name":"Arnold Palmer","base":"None","category":"Highball","glass":"Highball","alcoholic":false,"ingredients":[{"name":"Iced tea","amount":"4 oz","key":"iced tea"},{"name":"Lemonade","amount":"4 oz","key":"lemonade"}],"garnish":"Lemon wheel","method":"Build over ice.","tags":["mocktail","refreshing"],"source":"builtin"},{"id":"c106","name":"Roy Rogers","base":"None","category":"Highball","glass":"Highball","alcoholic":false,"ingredients":[{"name":"Cola","amount":"6 oz","key":"cola"},{"name":"Grenadine","amount":"0.5 oz","key":"grenadine"}],"garnish":"Cherry","method":"Build over ice.","tags":["mocktail","sweet","kids"],"source":"builtin"}]};
+</script>
+<script>
+(function(){
+  "use strict";
+  const LS={bar:"lc_bar",favs:"lc_favs",assume:"lc_assume",extra:"lc_extra_v1"};
+  const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+    set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+  const norm=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
+  const PANTRY=new Set((COCKTAIL_DB.pantry||[]).map(norm));
+  const SUBS={"whiskey":["bourbon","rye whiskey","scotch","blended whiskey","irish whiskey","whisky"],
+    "rum":["white rum","dark rum","gold rum","light rum"],"white rum":["rum","light rum"],
+    "dark rum":["rum","gold rum"],"light rum":["rum","white rum"],
+    "triple sec":["cointreau","orange curacao"],"cointreau":["triple sec","orange curacao"],"orange curacao":["triple sec","cointreau"]};
+  function hasIngredient(k){ if(myBar.has(k))return true; const a=SUBS[k]; if(a){for(const x of a)if(myBar.has(x))return true;} return false; }
+
+  // spirit theming: [emoji, accent, accent2]
+  const SPIRIT={
+    Tequila:["🌵","#cdd85f","#8fae3c"], Mezcal:["🔥","#c98a3e","#8f5a24"],
+    Gin:["🌿","#57c9b0","#2f8f86"], Vodka:["❄️","#8cc9ff","#4d8ed6"],
+    Rum:["🌴","#f0a94b","#c9762a"], "Cachaça":["🍃","#7cd48a","#3f9e5b"],
+    Whiskey:["🥃","#e0904a","#b25e2a"], Brandy:["🍇","#c96a9a","#8f3f6e"],
+    Aperitif:["🍊","#ff8a4c","#d9612a"], Sparkling:["🥂","#f4d67b","#d0a63c"],
+    Amaretto:["🌰","#d99a5a","#a86a2f"], Liqueur:["🍫","#b48adf","#7d54ad"],
+    Pisco:["🍋","#e6c74a","#b8982a"], None:["🍹","#5fe0a6","#2f9e73"], Other:["🍸","#f4c46b","#e0a13c"]
+  };
+  const theme=d=> SPIRIT[d.base]||SPIRIT.Other;
+
+  let drinks=COCKTAIL_DB.drinks.slice();
+  let extra=store.get(LS.extra,[]); mergeExtra();
+  let myBar=new Set((store.get(LS.bar,[])).map(norm));
+  let favs=new Set(store.get(LS.favs,[]));
+  let assumeBasics=store.get(LS.assume,true);
+  let query=""; let activeFilters=new Set();
+
+  function mergeExtra(){ const have=new Set(drinks.map(d=>norm(d.name))); extra.forEach(d=>{if(!have.has(norm(d.name))){drinks.push(d);have.add(norm(d.name));}}); }
+  function buildIngIndex(){ const m=new Map(); drinks.forEach(d=>d.ingredients.forEach(i=>{const k=i.key||norm(i.name); if(!m.has(k))m.set(k,i.name);})); return m; }
+  let ingIndex=buildIngIndex();
+
+  function requiredKeys(d){ return d.ingredients.map(i=>i.key||norm(i.name)).filter(k=>!(assumeBasics&&PANTRY.has(k))); }
+  function evaluate(d){ const req=requiredKeys(d); const missing=req.filter(k=>!hasIngredient(k)); return {req,missing,makeable:missing.length===0&&req.length>0}; }
+  function missingNames(d,missing){ const map={}; d.ingredients.forEach(i=>map[i.key||norm(i.name)]=i.name); return missing.map(k=>map[k]||k); }
+
+  const el=(t,c,h)=>{const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;};
+  function toast(m){const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),1700);}
+  const ingSummary=d=>d.ingredients.map(i=>i.name).join(" · ");
+  function matchesQuery(d){ if(!query)return true; const q=query;
+    return norm(d.name).includes(q)||norm(d.base).includes(q)||(d.tags||[]).some(t=>norm(t).includes(q))||d.ingredients.some(i=>norm(i.name).includes(q)); }
+
+  function drinkCard(d,opts){
+    opts=opts||{}; const ev=evaluate(d); const th=theme(d);
+    const card=el('div','card'); card.style.setProperty('--accent',th[1]); card.style.setProperty('--accent2',th[2]);
+    const fav=el('button','fav'+(favs.has(d.id)?' on':''),favs.has(d.id)?'★':'☆');
+    fav.onclick=e=>{e.stopPropagation();toggleFav(d.id);fav.classList.toggle('on');fav.textContent=favs.has(d.id)?'★':'☆';if(opts.onFav)opts.onFav();};
+    card.appendChild(fav);
+    const top=el('div','card-top');
+    const coin=el('div','coin',th[0]); coin.style.background='linear-gradient(145deg,'+th[1]+','+th[2]+')';
+    top.appendChild(coin);
+    const head=el('div'); head.appendChild(el('h3',null,d.name));
+    head.appendChild(el('div','meta',(d.base==='None'?'Mocktail':d.base)+' · '+d.category)); top.appendChild(head);
+    card.appendChild(top);
+    card.appendChild(el('div','ings',ingSummary(d)));
+    if(opts.showMatch){
+      if(ev.makeable) card.appendChild(el('div','badge make','<span class="dot"></span>You can make this'));
+      else if(ev.missing.length){ card.appendChild(el('div','badge almost','Missing '+ev.missing.length));
+        card.appendChild(el('div','missnote','Need <b>'+missingNames(d,ev.missing).join(', ')+'</b>')); }
+    } else { const t=(d.tags||[])[0]; if(t) card.appendChild(el('div','badge almost',t)); }
+    card.onclick=()=>openModal(d); return card;
+  }
+
+  const byName=(a,b)=>a.d.name.localeCompare(b.d.name);
+  function sectionTitle(t,n){const s=el('div','section-title'); s.appendChild(el('h2',null,t)); s.appendChild(el('span','rule')); s.appendChild(el('span','count',n+'')); return s;}
+
+  const POPULAR=["Vodka","Gin","White rum","Tequila","Bourbon","Rye whiskey","Lime juice","Lemon juice","Triple sec","Sweet vermouth","Dry vermouth","Campari","Aperol","Coffee liqueur","Orange juice","Cranberry juice","Tonic water","Ginger beer","Cola","Angostura bitters"];
+
+  function renderStats(){
+    const evald=drinks.map(evaluate);
+    const mk=evald.filter(e=>e.makeable).length;
+    const al=evald.filter(e=>!e.makeable&&e.missing.length>0&&e.missing.length<=2).length;
+    document.getElementById('statMake').textContent=mk;
+    document.getElementById('statAlmost').textContent=al;
+    document.getElementById('statTotal').textContent=drinks.length;
+  }
+
+  function renderResults(){
+    const host=document.getElementById('results'); host.innerHTML='';
+    document.getElementById('barCount').textContent=myBar.size;
+    document.getElementById('barCount2').textContent=myBar.size;
+    renderBarChips(); renderStats();
+    if(myBar.size===0){
+      const e=el('div','empty');
+      e.innerHTML='<span class="big">🍸</span><h3 class="serif">Let\'s stock your bar</h3><p>Add a few bottles and mixers — I\'ll instantly show what you can pour and what you\'re one ingredient away from.</p>';
+      const ob=el('div','onboard'); ob.appendChild(el('div','lbl','Popular — tap to add'));
+      const chips=el('div','chips');
+      POPULAR.forEach(name=>{ const k=norm(name); const c=el('span','chip'+(myBar.has(k)?' on':''),name);
+        c.onclick=()=>{ myBar.has(k)?myBar.delete(k):myBar.add(k); if(!ingIndex.has(k))ingIndex.set(k,name); persistBar(); refreshAll(); };
+        chips.appendChild(c); });
+      ob.appendChild(chips); e.appendChild(ob); host.appendChild(e); return;
+    }
+    const evald=drinks.filter(matchesQuery).map(d=>({d,ev:evaluate(d)}));
+    const make=evald.filter(x=>x.ev.makeable).sort(byName);
+    const almost=evald.filter(x=>!x.ev.makeable&&x.ev.missing.length<=2&&x.ev.missing.length>0).sort((a,b)=>a.ev.missing.length-b.ev.missing.length||byName(a,b));
+    host.appendChild(sectionTitle('Ready to pour',make.length));
+    if(make.length){const g=el('div','grid');make.forEach(x=>g.appendChild(drinkCard(x.d,{showMatch:true,onFav:renderFavs})));host.appendChild(g);}
+    else host.appendChild(el('div','empty','<span class="big">🫗</span><p>Nothing fully makeable yet — check "Almost there" below, or add one more bottle.</p>'));
+    host.appendChild(sectionTitle('Almost there — missing 1–2',almost.length));
+    if(almost.length){const g=el('div','grid');almost.forEach(x=>g.appendChild(drinkCard(x.d,{showMatch:true,onFav:renderFavs})));host.appendChild(g);}
+  }
+
+  function renderBarChips(){
+    const host=document.getElementById('barChips'); host.innerHTML='';
+    if(myBar.size===0){host.appendChild(el('span','count','No ingredients yet — add some below.'));return;}
+    Array.from(myBar).sort().forEach(k=>{ const chip=el('span','chip on',(ingIndex.get(k)||k)+' <span class="x">✕</span>');
+      chip.onclick=()=>{myBar.delete(k);persistBar();refreshAll();}; host.appendChild(chip); });
+  }
+
+  const FILTERS=[{k:'match',l:'✓ I can make'},{k:'base:Whiskey',l:'Whiskey'},{k:'base:Gin',l:'Gin'},{k:'base:Vodka',l:'Vodka'},
+    {k:'base:Rum',l:'Rum'},{k:'base:Tequila',l:'Tequila'},{k:'base:Brandy',l:'Brandy'},{k:'alc:no',l:'Mocktails'},
+    {k:'tag:classic',l:'Classics'},{k:'tag:refreshing',l:'Refreshing'},{k:'tag:tiki',l:'Tiki'},{k:'tag:low-abv',l:'Low-ABV'},{k:'tag:creamy',l:'Creamy'}];
+  function renderFilterChips(){const host=document.getElementById('filterChips');host.innerHTML='';
+    FILTERS.forEach(f=>{const c=el('span','chip'+(activeFilters.has(f.k)?' on':''),f.l);
+      c.onclick=()=>{activeFilters.has(f.k)?activeFilters.delete(f.k):activeFilters.add(f.k);renderBrowse();renderFilterChips();};host.appendChild(c);});}
+  function passesFilters(d){for(const f of activeFilters){
+    if(f==='match'){if(!evaluate(d).makeable)return false;}
+    else if(f==='alc:no'){if(d.alcoholic)return false;}
+    else if(f.startsWith('base:')){if(d.base!==f.slice(5))return false;}
+    else if(f.startsWith('tag:')){if(!(d.tags||[]).includes(f.slice(4)))return false;}}return true;}
+  function renderBrowse(){const host=document.getElementById('browseList');host.innerHTML='';
+    const list=drinks.filter(matchesQuery).filter(passesFilters).sort((a,b)=>a.name.localeCompare(b.name));
+    document.getElementById('browseCount').textContent=list.length+' drinks';
+    if(!list.length){host.appendChild(el('div','empty','<span class="big">🔎</span><p>No matches. Try clearing filters or your search.</p>'));return;}
+    list.forEach(d=>host.appendChild(drinkCard(d,{showMatch:myBar.size>0,onFav:renderFavs})));}
+
+  function renderFavs(){const host=document.getElementById('favList');host.innerHTML='';
+    const list=drinks.filter(d=>favs.has(d.id)).sort((a,b)=>a.name.localeCompare(b.name));
+    document.getElementById('favCount').textContent=list.length+' saved';
+    if(!list.length){host.appendChild(el('div','empty','<span class="big">★</span><h3 class="serif">No favorites yet</h3><p>Tap the star on any recipe to keep it here for quick access.</p>'));return;}
+    list.forEach(d=>host.appendChild(drinkCard(d,{showMatch:myBar.size>0,onFav:renderFavs})));}
+
+  function groupIngredients(){
+    const groups={"Spirits":[],"Liqueurs & vermouth":[],"Juices & citrus":[],"Mixers & sodas":[],"Syrups & sweeteners":[],"Other":[]};
+    const rules=[[/(rum|gin|vodka|tequila|mezcal|whiskey|bourbon|rye|scotch|cognac|brandy|cacha|pisco|absinthe)/,'Spirits'],
+      [/(vermouth|campari|aperol|liqueur|curacao|cointreau|triple sec|chartreuse|maraschino|amaretto|benedictine|falernum|schnapps|lillet|creme de|galliano|heering|amaro|irish cream)/,'Liqueurs & vermouth'],
+      [/(juice|lime|lemon|orange|grapefruit|cranberry|pineapple|tomato|puree|peach)/,'Juices & citrus'],
+      [/(tonic|soda|cola|ginger beer|ginger ale|champagne|prosecco|wine|coffee|espresso|tea|lemonade|water|milk)/,'Mixers & sodas'],
+      [/(syrup|grenadine|honey|sugar|agave|orgeat|cream|coconut)/,'Syrups & sweeteners']];
+    Array.from(ingIndex.keys()).sort((a,b)=>a.localeCompare(b)).forEach(k=>{let placed=false;
+      for(const [re,g] of rules){if(re.test(k)){groups[g].push(k);placed=true;break;}} if(!placed)groups["Other"].push(k);});
+    return groups;}
+  function renderBarEditor(){
+    document.getElementById('assumeBasics').checked=assumeBasics;
+    const host=document.getElementById('ingGroups');host.innerHTML='';
+    const q=norm(document.getElementById('ingSearch').value); const groups=groupIngredients();
+    Object.entries(groups).forEach(([g,keys])=>{
+      const shown=keys.filter(k=>!q||k.includes(q)||(ingIndex.get(k)||'').toLowerCase().includes(q));
+      if(!shown.length)return; const d=el('details','group'); if(q)d.open=true;
+      const sel=shown.filter(k=>myBar.has(k)).length;
+      d.appendChild(el('summary',null,g+' <span class="count">'+(sel?sel+' / ':'')+shown.length+'</span>'));
+      const body=el('div','body'); const chips=el('div','chips');
+      shown.forEach(k=>{const on=myBar.has(k);const c=el('span','chip'+(on?' on':''),ingIndex.get(k)||k);
+        c.onclick=()=>{on?myBar.delete(k):myBar.add(k);persistBar();renderBarEditor();renderStats();};chips.appendChild(c);});
+      body.appendChild(chips);d.appendChild(body);host.appendChild(d);});
+    document.getElementById('barCount2').textContent=myBar.size;}
+
+  function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);store.set(LS.favs,Array.from(favs));}
+  function persistBar(){store.set(LS.bar,Array.from(myBar));document.getElementById('barCount').textContent=myBar.size;document.getElementById('barCount2').textContent=myBar.size;}
+
+  function openModal(d){
+    const ev=evaluate(d); const th=theme(d); const b=document.getElementById('modalBody');
+    const lines=d.ingredients.map(i=>{const k=i.key||norm(i.name);const have=hasIngredient(k)||(assumeBasics&&PANTRY.has(k));
+      return '<div class="ing-line '+(have?'have':'need')+'"><span class="nm"><span class="dot">'+(have?'●':'○')+'</span>'+i.name+'</span><span class="amt">'+(i.amount||'')+'</span></div>';}).join('');
+    const tags=(d.tags||[]).map(t=>'<span>'+t+'</span>').join('');
+    const status=ev.makeable?'<div class="badge make status"><span class="dot"></span>You can make this now</div>'
+      :(myBar.size?'<div class="badge almost status">Missing '+ev.missing.length+': '+missingNames(d,ev.missing).join(', ')+'</div>':'');
+    b.innerHTML='<div class="hero" style="--accent:'+th[1]+'">'
+      +'<div class="coin" style="background:linear-gradient(145deg,'+th[1]+','+th[2]+')">'+th[0]+'</div>'
+      +'<h2 class="serif">'+d.name+'</h2>'
+      +'<div class="sub">'+(d.base==='None'?'Mocktail':d.base)+' · '+d.category+' · '+d.glass+'</div></div>'
+      +'<div class="pad">'+status
+      +'<div class="kv"><h4>Ingredients</h4>'+lines+'</div>'
+      +'<div class="kv"><h4>Method</h4><div class="method">'+d.method+'</div>'+(d.garnish?'<div class="method g"><b>Garnish:</b> '+d.garnish+'</div>':'')+'</div>'
+      +'<div class="tags">'+tags+'</div>'
+      +'<div class="row"><button class="btn wide '+(favs.has(d.id)?'':'primary')+'" id="mFav">'+(favs.has(d.id)?'★ Saved':'☆ Save to favorites')+'</button></div></div>';
+    document.getElementById('modal').classList.add('open');
+    document.getElementById('mFav').onclick=()=>{toggleFav(d.id);openModal(d);refreshAll();};
+  }
+  function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+  function surprise(){
+    const pool=drinks.filter(d=>evaluate(d).makeable);
+    const list=pool.length?pool:drinks;
+    if(!list.length)return; openModal(list[Math.floor(Math.random()*list.length)]);
+    if(!pool.length&&myBar.size===0) toast('Add bottles for picks you can actually make');
+  }
+
+  function showTab(t){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('view-'+t).classList.add('active');
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+    if(t==='browse'){renderFilterChips();renderBrowse();}
+    if(t==='bar'){renderBarEditor();}
+    if(t==='favs'){renderFavs();}
+    if(t==='more'){renderLib();}
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  function refreshAll(){ ingIndex=buildIngIndex(); renderResults();
+    if(document.getElementById('view-browse').classList.contains('active'))renderBrowse();
+    if(document.getElementById('view-favs').classList.contains('active'))renderFavs();
+    if(document.getElementById('view-bar').classList.contains('active'))renderBarEditor(); }
+
+  function renderLib(){document.getElementById('libCount').textContent=drinks.length+' recipes';
+    document.getElementById('libStatus').textContent=extra.length?drinks.length+' recipes available ('+extra.length+' downloaded, saved offline).':drinks.length+' built-in recipes, available offline.';}
+  async function expandLibrary(){
+    const btn=document.getElementById('expandBtn'),prog=document.getElementById('prog'),bar=prog.querySelector('i'),st=document.getElementById('libStatus');
+    if(!navigator.onLine){toast('No internet — connect once to expand.');return;}
+    btn.disabled=true;prog.classList.add('on');bar.style.width='0%';
+    const letters="abcdefghijklmnopqrstuvwxyz0123456789".split("");const have=new Set(drinks.map(d=>norm(d.name)));let added=0,done=0;
+    for(const L of letters){
+      try{const r=await fetch('https://www.thecocktaildb.com/api/json/v1/1/search.php?f='+L);const j=await r.json();
+        (j.drinks||[]).forEach(raw=>{const nm=raw.strDrink;if(!nm||have.has(norm(nm)))return;const ings=[];
+          for(let n=1;n<=15;n++){const ing=raw['strIngredient'+n];if(!ing||!ing.trim())continue;ings.push({name:ing.trim(),amount:(raw['strMeasure'+n]||'').trim(),key:norm(ing)});}
+          if(!ings.length)return;const alcoholic=(raw.strAlcoholic||'').toLowerCase()!=='non alcoholic';
+          const d={id:'db'+raw.idDrink,name:nm,base:guessBase(ings,alcoholic),category:raw.strCategory||'Cocktail',glass:raw.strGlass||'Glass',
+            alcoholic,ingredients:ings,garnish:'',method:raw.strInstructions||'',
+            tags:(raw.strTags?raw.strTags.split(',').map(s=>s.trim().toLowerCase()):[]).concat(raw.strIBA?['iba']:[]),source:'cocktaildb'};
+          extra.push(d);drinks.push(d);have.add(norm(nm));added++;});
+      }catch(e){}
+      done++;bar.style.width=Math.round(done/letters.length*100)+'%';st.textContent='Downloading… '+added+' new recipes so far';
+    }
+    store.set(LS.extra,extra);ingIndex=buildIngIndex();btn.disabled=false;prog.classList.remove('on');renderLib();refreshAll();
+    toast(added?'Added '+added+' recipes — saved offline':'Library already up to date');
+  }
+  function guessBase(ings,alcoholic){if(!alcoholic)return 'None';const t=ings.map(i=>i.key).join(' ');
+    if(/tequila|mezcal/.test(t))return 'Tequila';if(/\bgin\b/.test(t))return 'Gin';if(/vodka/.test(t))return 'Vodka';
+    if(/rum|cacha/.test(t))return 'Rum';if(/whis|bourbon|rye|scotch/.test(t))return 'Whiskey';if(/cognac|brandy/.test(t))return 'Brandy';
+    if(/champagne|prosecco|wine/.test(t))return 'Sparkling';return 'Other';}
+
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  document.getElementById('search').addEventListener('input',e=>{query=norm(e.target.value);
+    const active=document.querySelector('.view.active').id;
+    if(active==='view-make')renderResults();else if(active==='view-browse')renderBrowse();else if(active==='view-favs')renderFavs();else showTab('browse');});
+  document.getElementById('editBarBtn').onclick=()=>showTab('bar');
+  document.getElementById('surpriseBtn').onclick=surprise;
+  document.getElementById('clearBarBtn').onclick=()=>{if(myBar.size&&confirm('Clear all ingredients from your bar?')){myBar.clear();persistBar();refreshAll();}};
+  document.getElementById('assumeBasics').onchange=e=>{assumeBasics=e.target.checked;store.set(LS.assume,assumeBasics);refreshAll();renderBarEditor();};
+  document.getElementById('ingSearch').addEventListener('input',renderBarEditor);
+  document.getElementById('addIngBtn').onclick=()=>{const v=document.getElementById('ingSearch').value.trim();if(!v)return;
+    const k=norm(v);myBar.add(k);if(!ingIndex.has(k))ingIndex.set(k,v);persistBar();document.getElementById('ingSearch').value='';renderBarEditor();refreshAll();toast('Added '+v+' to your bar');};
+  document.getElementById('expandBtn').onclick=expandLibrary;
+  document.getElementById('resetLibBtn').onclick=()=>{if(confirm('Remove downloaded recipes? Built-in recipes stay.')){extra=[];store.set(LS.extra,[]);drinks=COCKTAIL_DB.drinks.slice();ingIndex=buildIngIndex();renderLib();refreshAll();toast('Downloaded recipes removed');}};
+  document.querySelectorAll('[data-close]').forEach(x=>x.onclick=closeModal);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+  let deferredPrompt=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const b=document.getElementById('installBtn');b.classList.remove('hidden');
+    b.onclick=async()=>{b.classList.add('hidden');deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;};});
+  if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+
+  renderResults(); renderLib();
+})();
+</script>
+</body>
+</html>
