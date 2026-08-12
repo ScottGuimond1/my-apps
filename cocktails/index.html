@@ -203,6 +203,9 @@
   .toast{position:fixed;left:50%;bottom:calc(104px + var(--safe-b));transform:translateX(-50%) translateY(8px);
     background:#120c1fe6;border:1px solid var(--line2);color:var(--ink);padding:11px 18px;border-radius:99px;font-size:13px;font-weight:600;z-index:70;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 12px 30px -10px #000}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .row{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+  .btn.wide{flex:1}
+  .sub{color:var(--muted);font-size:13px;margin-top:4px}
 </style>
 </head>
 
@@ -236,6 +239,7 @@
     <div class="row">
       <button class="btn primary sm" id="editBarBtn">＋ Add ingredients</button>
       <button class="btn sm" id="surpriseBtn">🎲 Surprise me</button>
+      <button class="btn sm" id="scanBtn">📷 Scan shelf</button>
       <button class="btn ghost sm" id="clearBarBtn">Clear</button>
     </div>
     <div id="results"></div>
@@ -305,6 +309,7 @@
     <div id="modalBody"></div>
   </div>
 </div>
+<input type="file" accept="image/*" capture="environment" id="scanInput" style="display:none">
 <div class="toast" id="toast"></div>
 
 <script>
@@ -567,6 +572,64 @@ const COCKTAIL_DB = {"version":1,"pantry":["black pepper","cinnamon","club soda"
   if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 
   renderResults(); renderLib();
+
+  // ---- shelf scanner (Gemini vision) ----
+  const GKEY='lc_gkey';
+  function openScan(){
+    const key=store.get(GKEY,''); const b=document.getElementById('modalBody');
+    if(!key){
+      b.innerHTML='<h2>📷 Scan your shelf</h2><p class="sub">One-time setup: paste a free Google Gemini API key. It is stored only on this device — never in your public site.</p>'
+        +'<div class="kv"><h4>Get a free key</h4><div class="method">1. Open <b>aistudio.google.com/apikey</b> and sign in.<br>2. Click <b>Create API key</b> and copy it.<br>3. Paste it below.</div></div>'
+        +'<div class="addrow" style="margin-top:14px"><input id="gkeyInput" type="password" placeholder="Paste Gemini API key"></div>'
+        +'<div class="row"><button class="btn primary wide" id="gkeySave">Save key</button></div>'
+        +'<p class="note">Stored in your browser only. Scanning needs internet and uses your Gemini free tier.</p>';
+      document.getElementById('modal').classList.add('open');
+      document.getElementById('gkeySave').onclick=()=>{const v=document.getElementById('gkeyInput').value.trim();if(!v){toast('Paste a key first');return;}store.set(GKEY,v);openScan();toast('Key saved');};
+      return;
+    }
+    b.innerHTML='<h2>📷 Scan your shelf</h2><p class="sub">Take a photo of your bottles — Gemini reads the labels and adds what it finds.</p>'
+      +'<div class="row"><button class="btn primary wide" id="scanTake">📸 Take or choose a photo</button></div>'
+      +'<div id="scanResult"></div>'
+      +'<p class="note"><a id="scanKey" style="color:var(--gold2);cursor:pointer">Change API key</a> · Needs internet.</p>';
+    document.getElementById('modal').classList.add('open');
+    document.getElementById('scanTake').onclick=()=>document.getElementById('scanInput').click();
+    document.getElementById('scanKey').onclick=()=>{store.set(GKEY,'');openScan();};
+  }
+  const _scanInput=document.getElementById('scanInput');
+  if(_scanInput)_scanInput.onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)handleScanFile(f);e.target.value='';};
+  function handleScanFile(file){
+    const res=document.getElementById('scanResult'); if(res)res.innerHTML='<p class="note">Reading your shelf…</p>';
+    const img=new Image(); const rd=new FileReader();
+    rd.onload=()=>{img.onload=()=>{const mx=1024;let w=img.width,h=img.height;const s=Math.min(1,mx/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const b64=c.toDataURL('image/jpeg',0.7).split(',')[1];callGemini(b64);};img.src=rd.result;};
+    rd.readAsDataURL(file);
+  }
+  async function callGemini(b64){
+    const res=document.getElementById('scanResult'); const key=store.get(GKEY,'');
+    const prompt='You are helping stock a home cocktail bar. Look at this photo of bottles and identify every alcoholic spirit, liqueur, wine, vermouth, bitter, mixer, juice and common garnish you can see. Map brands to their category (e.g. Tanqueray->gin, Bacardi->white rum, Jack Daniels->whiskey, Cointreau->triple sec). Respond with ONLY a JSON array of short lowercase ingredient names in common bartending terms, e.g. ["gin","vodka","sweet vermouth","campari","tonic water","lime juice"]. No prose, no code fences.';
+    try{
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{temperature:0}})});
+      if(!r.ok){const t=await r.text();throw new Error('HTTP '+r.status);}
+      const j=await r.json();
+      let txt=((((j.candidates||[])[0]||{}).content||{}).parts||[{}])[0].text||'';
+      txt=txt.replace(/```json/gi,'').replace(/```/g,'').trim();
+      const m=txt.match(/\[[\s\S]*\]/); const items=JSON.parse(m?m[0]:txt);
+      renderDetected(Array.isArray(items)?items:[]);
+    }catch(err){ if(res)res.innerHTML='<p class="missnote">Couldn\'t read that photo. Check your internet and that your API key is valid, then try again.<br><small>'+(err.message||err)+'</small></p>'; }
+  }
+  function matchIng(raw){const k=norm(raw);if(ingIndex.has(k))return {k:k,name:ingIndex.get(k)};let best=null;ingIndex.forEach((v,ik)=>{if(k===ik||k.includes(ik)||ik.includes(k)){if(!best||ik.length<best.k.length)best={k:ik,name:v};}});return best||{k:k,name:raw};}
+  function renderDetected(items){
+    const res=document.getElementById('scanResult'); if(!res)return;
+    const seen=new Set(),list=[];
+    items.forEach(it=>{const mm=matchIng(it);if(mm.k&&!seen.has(mm.k)){seen.add(mm.k);list.push(mm);}});
+    if(!list.length){res.innerHTML='<p class="note">No ingredients recognized — try a clearer, closer photo.</p>';return;}
+    const sel=new Set(list.map(x=>x.k));
+    res.innerHTML='<div class="section-title" style="margin-top:18px"><h2>Found on your shelf</h2><span class="rule"></span></div><p class="note">Tap to include or exclude.</p><div class="chips" id="detChips"></div><div class="row"><button class="btn primary wide" id="addDet"></button></div>';
+    const host=res.querySelector('#detChips'),addBtn=res.querySelector('#addDet');
+    function paint(){host.innerHTML='';list.forEach(x=>{const on=sel.has(x.k);const c=el('span','chip'+(on?' on':''),x.name);c.onclick=()=>{on?sel.delete(x.k):sel.add(x.k);paint();};host.appendChild(c);});addBtn.textContent='Add '+sel.size+' to my bar';}
+    paint();
+    addBtn.onclick=()=>{let n=0;list.forEach(x=>{if(sel.has(x.k)){myBar.add(x.k);if(!ingIndex.has(x.k))ingIndex.set(x.k,x.name);n++;}});persistBar();refreshAll();document.getElementById('modal').classList.remove('open');toast('Added '+n+' ingredient'+(n===1?'':'s')+' from your shelf');};
+  }
+  const _scanBtn=document.getElementById('scanBtn'); if(_scanBtn)_scanBtn.onclick=openScan;
 })();
 </script>
 </body>
